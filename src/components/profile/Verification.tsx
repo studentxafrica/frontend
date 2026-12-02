@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Info
 } from "lucide-react";
-import { Link } from 'react-router-dom';
 import StudentIdUpload from '../verification/StudentIdUpload';
 
 interface VerificationTasksProps {
