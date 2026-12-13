@@ -36,6 +36,9 @@ import DropPass from "./pages/DropPass";
 import DropCrew from "./pages/DropCrew";
 import CrewInvite from "./pages/CrewInvite";
 import PassCheck from "./pages/PassCheck";
+import Jobs from "./pages/Jobs";
+import JobDetails from "./pages/JobDetails";
+import { jobsEnabled } from "./api/jobs";
 
 const queryClient = new QueryClient();
 
@@ -113,6 +116,10 @@ const App = () => {
             <Route path="/drops/perks/:pickId/crew" element={<DropCrew />} />
             <Route path="/crew/:code" element={<CrewInvite />} />
             <Route path="/pass-check" element={<PassCheck />} />
+
+            {/* Jobs: public; hidden until launch */}
+            {jobsEnabled && <Route path="/jobs" element={<Jobs />} />}
+            {jobsEnabled && <Route path="/jobs/:id" element={<JobDetails />} />}
 
             {/* Routes that need a signed-in user */}
             <Route element={<DefaultLayout />}>

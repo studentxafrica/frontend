@@ -19,6 +19,8 @@ jobs:
       contents: write
     env:
       VITE_SERVER_HEAD: ${{ github.ref_name == 'master' && 'https://api.studentx.co.ke/api/v1' || 'https://staging.api.studentx.co.ke/api/v1' }}
+      # The Jobs tab shows on staging only until it launches.
+      VITE_SHOW_JOBS: ${{ github.ref_name == 'master' && 'false' || 'true' }}
     defaults:
       run:
         working-directory: ./
