@@ -150,3 +150,16 @@ export const whoCanApply = (job: Pick<Job, 'courses' | 'years'>) => {
 export const hostOf = (url: string) => {
 	try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return null; }
 };
+
+/**
+ * The link to share for a job. It opens the job here, but apps that show a
+ * link's preview (WhatsApp, X, Facebook, LinkedIn) see the job's own title,
+ * employer and closing date, which this site can't give them.
+ */
+export const shareLink = (id: string) => {
+	try {
+		return `${new URL(import.meta.env.VITE_SERVER_HEAD).origin}/share/jobs/${encodeURIComponent(id)}`;
+	} catch {
+		return `${window.location.origin}/jobs/${encodeURIComponent(id)}`;
+	}
+};
