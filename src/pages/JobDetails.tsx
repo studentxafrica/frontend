@@ -10,7 +10,7 @@ import { toast } from '@/hooks/use-toast';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import {
 	Job, JobUnavailable, countApplyClick, countView, deadlineLabel, getJob, hostOf, jobTypeLabel, listJobs,
-	payLabel, whereLabel, whoCanApply, whyUnavailable,
+	payLabel, shareLink, whereLabel, whoCanApply, whyUnavailable,
 } from '@/api/jobs';
 
 const longDate = (deadline: string) => new Date(`${deadline}T12:00:00+03:00`).toLocaleDateString('en-GB', {
@@ -66,9 +66,10 @@ const JobDetails = () => {
 	useEffect(load, [id]);
 
 	const share = async () => {
-		const url = window.location.href;
+		if (!job) return;
+		const url = shareLink(job.id);
 		try {
-			if (navigator.share) await navigator.share({ title: job ? `${job.title} at ${job.employer}` : undefined, url });
+			if (navigator.share) await navigator.share({ title: `${job.title} at ${job.employer}`, url });
 			else { await navigator.clipboard.writeText(url); toast({ title: 'Link copied' }); }
 		} catch { /* the share sheet was closed */ }
 	};
