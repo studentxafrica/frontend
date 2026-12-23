@@ -1,6 +1,6 @@
 <?php
 /*
- * Serves /jobs/<id> (see .htaccess): the app's usual page, with the job's own
+ * Serves /jobs/<id> (see deploy/*.htaccess): the app's usual page, with the job's own
  * title, description and image in its preview tags, so a job link shared on
  * WhatsApp, X, Facebook or LinkedIn shows the job, not the general preview.
  * Those apps read the page without running the app, so the tags have to be

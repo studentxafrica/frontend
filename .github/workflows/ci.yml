@@ -30,3 +30,6 @@ jobs:
 
       - name: Check the build output exists
         run: test -f dist/index.html
+
+      - name: Check the PHP script
+        run: php -l public/job.php
