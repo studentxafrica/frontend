@@ -1,7 +1,7 @@
 import axiosInstance from '@/api/axios';
 
 export type JobType = 'internship' | 'attachment' | 'graduate_programme' | 'entry_level';
-export type JobSort = 'newest' | 'deadline';
+export type JobSort = 'best' | 'newest' | 'deadline';
 
 export const JOB_TYPES: { value: JobType; label: string; plural: string }[] = [
 	{ value: 'internship', label: 'Internship', plural: 'Internships' },
@@ -36,13 +36,27 @@ export interface JobFilters {
 	types: JobType[];
 	location: string;
 	remote: boolean;
-	sort: JobSort;
+	/** null leaves the order to the API: best matches first when it can, otherwise newest. */
+	sort: JobSort | null;
 	page: number;
+}
+
+/**
+ * Whether the jobs can be shown best matches first for this student, or why not.
+ * null while matching is switched off for everyone.
+ */
+export interface JobMatching {
+	status: 'on' | 'signed_out' | 'turned_off' | 'incomplete_profile';
+	/** What the profile needs before matching can be used. */
+	missing: ('course' | 'graduation')[];
 }
 
 export interface JobsPage {
 	jobs: Job[];
 	pagination: { page: number; perPage: number; total: number; pages: number };
+	/** The order the jobs are in. */
+	sort: JobSort;
+	matching: JobMatching | null;
 }
 
 export const PER_PAGE = 12;
@@ -52,7 +66,7 @@ export const listJobs = async (filters: JobFilters, perPage = PER_PAGE): Promise
 	filters.types.forEach((t) => params.append('type', t));
 	if (filters.location) params.set('location', filters.location);
 	if (filters.remote) params.set('remote', 'true');
-	params.set('sort', filters.sort);
+	if (filters.sort) params.set('sort', filters.sort);
 	params.set('page', String(filters.page));
 	params.set('per_page', String(perPage));
 	const { data } = await axiosInstance.get('/jobs', { params, skipAuthRedirect: true });

@@ -21,7 +21,7 @@ const longDate = (deadline: string) => new Date(`${deadline}T12:00:00+03:00`).to
 const OpenJobs = ({ heading }: { heading: string }) => {
 	const [jobs, setJobs] = useState<Job[] | null>(null);
 	useEffect(() => {
-		listJobs({ types: [], location: '', remote: false, sort: 'newest', page: 1 }, 3)
+		listJobs({ types: [], location: '', remote: false, sort: null, page: 1 }, 3)
 			.then((page) => setJobs(page.jobs)).catch(() => setJobs([]));
 	}, []);
 	if (!jobs?.length) return null;
