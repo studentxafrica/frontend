@@ -57,6 +57,10 @@ jobs:
           fi
           echo "Build validation successful"
 
+      - name: Add the server settings
+        # Apache rules for the site (the app's routes, job link previews).
+        run: cp deploy/${{ github.ref_name == 'master' && 'production' || 'staging' }}.htaccess dist/.htaccess
+
       - name: Name the release
         if: github.ref_name == 'master'
         env:
