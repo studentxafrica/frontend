@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Briefcase, MapPin, SearchX } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Briefcase, MapPin, SearchX, Sparkles } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ServerError from '@/components/ServerError';
@@ -10,14 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { JOB_TYPES, JobFilters, JobSort, JobType, JobsPage, listJobs } from '@/api/jobs';
+import { JOB_TYPES, JobFilters, JobMatching, JobSort, JobType, JobsPage, listJobs } from '@/api/jobs';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 
 const readFilters = (params: URLSearchParams): JobFilters => ({
 	types: params.getAll('type').filter((t): t is JobType => JOB_TYPES.some((j) => j.value === t)),
 	location: params.get('location')?.trim() ?? '',
 	remote: params.get('remote') === 'true',
-	sort: params.get('sort') === 'deadline' ? 'deadline' : 'newest',
+	sort: (['best', 'newest', 'deadline'] as const).find((s) => s === params.get('sort')) ?? null,
 	page: Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1),
 });
 
@@ -79,9 +79,13 @@ const Jobs = () => {
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	};
 
-	const clearFilters = () => setParams(filters.sort === 'deadline' ? { sort: 'deadline' } : {});
+	const clearFilters = () => setParams(filters.sort ? { sort: filters.sort } : {});
 
 	const pagination = result?.pagination;
+	// Best matches first is the usual order for a student it can be used for; newest otherwise.
+	const canMatch = result?.matching?.status === 'on';
+	const usualSort: JobSort = canMatch ? 'best' : 'newest';
+	const sort: JobSort = filters.sort === 'best' && !canMatch ? 'newest' : filters.sort ?? usualSort;
 
 	return (
 		<div className="flex min-h-screen flex-col bg-background-lighter">
@@ -139,11 +143,12 @@ const Jobs = () => {
 						<div className="flex items-center gap-2 sm:ml-auto">
 							<Label htmlFor="sort" className="shrink-0 text-sm text-text-secondary">Show</Label>
 							<Select
-								value={filters.sort}
-								onValueChange={(value: JobSort) => update((next) => { if (value === 'deadline') next.set('sort', value); else next.delete('sort'); })}
+								value={sort}
+								onValueChange={(value: JobSort) => update((next) => { if (value === usualSort) next.delete('sort'); else next.set('sort', value); })}
 							>
 								<SelectTrigger id="sort" className="h-11 w-full sm:w-52"><SelectValue /></SelectTrigger>
 								<SelectContent>
+									{canMatch && <SelectItem value="best">Best matches first</SelectItem>}
 									<SelectItem value="newest">Newest first</SelectItem>
 									<SelectItem value="deadline">Closing soonest first</SelectItem>
 								</SelectContent>
@@ -151,6 +156,8 @@ const Jobs = () => {
 						</div>
 					</div>
 				</section>
+
+				{result?.matching?.status === 'incomplete_profile' && <ProfilePrompt matching={result.matching} />}
 
 				<div className="mt-6 flex min-h-6 items-center justify-between gap-4 text-sm text-text-secondary" aria-live="polite">
 					{result && !failed && (
@@ -198,6 +205,24 @@ const Jobs = () => {
 			</main>
 
 			<Footer />
+		</div>
+	);
+};
+
+const NEEDED = { course: 'your course', graduation: 'when you expect to graduate' };
+
+/** Asks a student whose profile lacks what matching needs to fill it in. */
+const ProfilePrompt = ({ matching }: { matching: JobMatching }) => {
+	const needed = matching.missing.map((m) => NEEDED[m]).join(' and ') || 'your course and when you expect to graduate';
+	return (
+		<div className="mt-4 flex flex-col gap-3 rounded-xl border border-brand-primary/30 bg-brand-primary/5 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+			<p className="flex items-start gap-2 text-text-primary">
+				<Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden />
+				<span>Add {needed} to your profile, and the jobs that suit you will show first.</span>
+			</p>
+			<Button asChild variant="outline" size="sm" className="shrink-0">
+				<Link to="/me?tab=account">Update your profile</Link>
+			</Button>
 		</div>
 	);
 };
