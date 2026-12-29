@@ -1,0 +1,20 @@
+# Copied to the site as .htaccess on each production deploy (see
+# .github/workflows/deploy.yml). Change it here, not on the server.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Route /drops to the React application
+    RewriteRule ^drops/?$ index.html [L]
+
+    # A job's page carries that job's link preview (see job.php)
+    RewriteRule ^jobs/([A-Za-z0-9-]+)/?$ job.php?id=$1 [L,QSA]
+
+    # React Router fallback
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>

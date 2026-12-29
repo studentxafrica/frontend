@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import axiosInstance from '@/api/axios';
+import { jobsEnabled } from '@/api/jobs';
 import { toast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import {
   Bell,
+  Briefcase,
   Mail,
   Phone,
   Globe,
@@ -77,6 +79,7 @@ export const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ user }
   return (
     <div className="space-y-6">
       <MarketingEmails initial={!!user?.marketingEmails} />
+      {jobsEnabled && typeof user?.jobMatching === 'boolean' && <JobMatchingSetting initial={user.jobMatching} />}
 
       {/* Nothing below can be stored yet, so say so up front instead of letting changes vanish */}
       <div
@@ -463,6 +466,62 @@ const MarketingEmails = ({ initial }: { initial: boolean }) => {
           </div>
           <Switch
             id="marketing-emails"
+            checked={on}
+            disabled={saving}
+            onCheckedChange={change}
+            className={on ? 'bg-brand-primary' : 'bg-gray-300'}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+
+/**
+ * Whether the Jobs tab shows the jobs that suit this student first. Only
+ * offered once matching is in use (the API sends jobMatching as true or false).
+ */
+const JobMatchingSetting = ({ initial }: { initial: boolean }) => {
+  const [on, setOn] = useState(initial);
+  const [saving, setSaving] = useState(false);
+
+  const change = async (next: boolean) => {
+    setOn(next);
+    setSaving(true);
+    try {
+      await axiosInstance.put('/user/me/job-matching', { on: next });
+      toast({ title: next ? "The jobs that suit you will show first" : "The newest jobs will show first" });
+    } catch {
+      setOn(!next);
+      toast({ title: "Couldn't save that", description: "Check your connection and try again.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card className="border-neutral-lighter">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Briefcase className="h-5 w-5 text-brand-primary" />
+          Jobs
+        </CardTitle>
+        <CardDescription>
+          Uses the course, university, graduation date and location in your profile. They stay
+          with StudentX: employers never see them.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Label htmlFor="job-matching" className="text-base">Best matches first</Label>
+            <p className="text-sm text-neutral-medium">
+              Show the jobs that suit you at the top of the Jobs tab. When it's off, the newest show first.
+            </p>
+          </div>
+          <Switch
+            id="job-matching"
             checked={on}
             disabled={saving}
             onCheckedChange={change}

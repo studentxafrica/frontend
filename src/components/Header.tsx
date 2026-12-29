@@ -23,6 +23,7 @@ import { Search, User, Menu, X, Zap } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/state";
 import { setLogout } from "@/state/auth";
+import { jobsEnabled } from '@/api/jobs';
 
 type HeaderProps = {
   sx?: string;
@@ -90,6 +91,14 @@ const Header: React.FC<HeaderProps> = ({ sx, offsetTop }) => {
             >
               StudentXmas
             </Link>
+            {jobsEnabled && (
+              <Link
+                to="/jobs"
+                className="text-sm lg:text-base font-medium text-gray-900 hover:text-brand-primary transition-colors px-3 py-2 whitespace-nowrap"
+              >
+                Jobs
+              </Link>
+            )}
             <Link
               to="/about"
               className="text-sm lg:text-base font-medium text-gray-900 hover:text-brand-primary transition-colors px-3 py-2 whitespace-nowrap"
@@ -213,6 +222,17 @@ const Header: React.FC<HeaderProps> = ({ sx, offsetTop }) => {
                         StudentXmas
                       </Link>
                     </li>
+                    {jobsEnabled && (
+                      <li>
+                        <Link
+                          to="/jobs"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="block py-3 text-base font-medium text-neutral-900 hover:text-brand-primary"
+                        >
+                          Jobs
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <Link
                         to="/about"
